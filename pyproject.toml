@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "redash-mcp-pilot"
+version = "1.2.0"
+description = "A production-ready MCP server for Redash with 40 tools: query management, ad-hoc SQL with safety guard, visualizations, dashboards, in-place widget editing and parameter management."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [
+  { name = "redash-mcp-pilot contributors" }
+]
+keywords = ["mcp", "model-context-protocol", "redash", "dashboard", "visualization", "bi", "ai-agent"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+  "mcp>=1.0.0",
+  "anyio>=4.0.0",
+  "uvicorn>=0.30.0",
+  "starlette>=0.37.0",
+  "pydantic>=2.11.0,<2.12.0",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=7.4.4",
+]
+screenshot = [
+  "playwright>=1.40.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/iflytek/redash-mcp-pilot"
+Repository = "https://github.com/iflytek/redash-mcp-pilot"
+Issues = "https://github.com/iflytek/redash-mcp-pilot/issues"
+
+[project.scripts]
+redash-mcp-pilot = "redash_mcp_pilot.__main__:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["redash_mcp_pilot*"]
+
+[tool.pytest.ini_options]
+filterwarnings = []

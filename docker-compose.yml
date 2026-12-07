@@ -1,0 +1,67 @@
+# docker-compose.yml — reference deployment for redash-mcp-pilot
+#
+# Quick start:
+#   cp .env.example .env        # edit with your Redash URL and API key
+#   docker compose up -d
+#
+# Development (local Dockerfile + read-only source mount):
+#   docker compose down
+#   docker compose --profile dev up -d redash-mcp-pilot-dev
+#
+# Port convention: the container always listens on 8000 internally (matching
+# the Dockerfile HEALTHCHECK). MCP_PORT controls the host-side mapping only.
+
+x-common: &common
+  restart: unless-stopped
+  env_file:
+    - .env
+  environment: &common-env
+    MCP_PORT: "8000"
+  healthcheck: &common-health
+    test:
+      [
+        "CMD",
+        "python",
+        "-c",
+        "import socket; s=socket.socket(); s.settimeout(2); s.connect(('127.0.0.1', 8000)); s.close()",
+      ]
+    interval: 30s
+    timeout: 5s
+    start_period: 10s
+    retries: 3
+  logging: &common-logging
+    driver: json-file
+    options:
+      max-size: "${LOG_MAX_SIZE:-10m}"
+      max-file: "${LOG_MAX_FILE:-3}"
+  deploy: &common-deploy
+    resources:
+      limits:
+        cpus: "${CPU_LIMIT:-1.0}"
+        memory: "${MEMORY_LIMIT:-512M}"
+      reservations:
+        cpus: "${CPU_RESERVATION:-0.25}"
+        memory: "${MEMORY_RESERVATION:-128M}"
+
+services:
+  # Production: uses the published image from ghcr.io.
+  redash-mcp-pilot:
+    <<: *common
+    container_name: redash-mcp-pilot
+    image: ghcr.io/iflytek/redash-mcp-pilot:${IMAGE_TAG:-latest}
+    ports:
+      - "${MCP_PORT:-8000}:8000"
+
+  # Development: builds from local Dockerfile, mounts source read-only.
+  redash-mcp-pilot-dev:
+    <<: *common
+    container_name: redash-mcp-pilot-dev
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${MCP_PORT:-8000}:8000"
+    volumes:
+      - ./redash_mcp_pilot:/app/redash_mcp_pilot:ro
+    profiles:
+      - dev

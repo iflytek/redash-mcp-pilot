@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.iflytek/redash-mcp-pilot",
+  "description": "AI agent interface to Redash: 40 MCP tools for queries, ad-hoc SQL with safety guard, visualizations, dashboards and in-place widget editing.",
+  "version": "1.2.0",
+  "repository": {
+    "url": "https://github.com/iflytek/redash-mcp-pilot",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/iflytek/redash-mcp-pilot:1.2.0",
+      "transport": {
+        "type": "streamable-http",
+        "url": "http://localhost:8000/mcp"
+      },
+      "environmentVariables": [
+        {
+          "name": "REDASH_URL",
+          "description": "Redash API base URL (e.g. http://localhost:8080)",
+          "isRequired": true
+        },
+        {
+          "name": "REDASH_API_KEY",
+          "description": "Default Redash user API key (clients may instead send X-Redash-Api-Key or X-Redash-Email/X-Redash-Password per request)"
+        },
+        {
+          "name": "REDASH_PUBLIC_URL",
+          "description": "Public Redash URL used in dashboard links (defaults to REDASH_URL)"
+        }
+      ]
+    }
+  ]
+}
