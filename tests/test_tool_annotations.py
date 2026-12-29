@@ -80,7 +80,7 @@ class TestToolAnnotations(unittest.IsolatedAsyncioTestCase):
         }
         async with create_connected_server_and_client_session(mcp_server._mcp_server) as session:
             result = await session.send_request(
-                types.ClientRequest(types.ListToolsRequest()), types.Result
+                types.ClientRequest(types.ListToolsRequest(method="tools/list")), types.Result
             )
         tools = result.model_dump()["tools"]
         self.assertEqual(len(tools), 40)
