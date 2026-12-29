@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- The MCP `tools/list` response exposes four behavior hints for all 40 tools (read-only, potentially destructive, idempotent, and external interaction). Authorization and SQL guard behavior are unchanged.
+
+### Changed
+- The MCP Python SDK requirement is `>=1.8.0,<2` for FastMCP annotations and the existing Streamable HTTP server API.
+
 ## [1.2.0] - 2026-12-04
 
 ### Added — personal workspace (9 tools, 31 → 40)

@@ -3,6 +3,7 @@
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.utilities.types import Image
+from mcp.types import ToolAnnotations
 
 from ..client import get
 from ..auth import get_api_key
@@ -56,7 +57,15 @@ def register_screenshot_tools(mcp: FastMCP):
             await browser.close()
         return png_bytes
 
-    @mcp.tool()
+    # The Redash embed page can execute the saved query on a cache miss.
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     async def screenshot_dashboard(dashboard_id: int, width: int = 1400) -> Image:
         """对看板截图。【依赖 Playwright，未安装时会返回明确的安装指引】
 
@@ -78,7 +87,14 @@ def register_screenshot_tools(mcp: FastMCP):
                     return Image(data=await _playwright_screenshot(url, width), format="png")
         raise ValueError(f"Dashboard {dashboard_id} has no visualizations")
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     async def screenshot_visualization(query_id: int, visualization_id: int, width: int = 1400) -> Image:
         """对单个可视化图表截图。【依赖 Playwright，未安装时会返回明确的安装指引】
 

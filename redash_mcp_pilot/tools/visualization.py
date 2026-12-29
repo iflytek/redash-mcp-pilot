@@ -2,13 +2,21 @@
 """可视化管理工具"""
 
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
 from ..client import get, post, delete
 
 
 def register_visualization_tools(mcp: FastMCP):
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     def get_visualization(visualization_id: int) -> dict:
         """读取可视化图表配置（轴、颜色、类型等）。
 
@@ -37,7 +45,14 @@ def register_visualization_tools(mcp: FastMCP):
                 f"其中 visualizations 字段包含所有可视化信息。"
             }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=False,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def create_visualization(
         query_id: int,
         vis_type: str,
@@ -64,7 +79,14 @@ def register_visualization_tools(mcp: FastMCP):
         })
         return {"id": result["id"], "type": result["type"], "name": result["name"]}
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def update_visualization(visualization_id: int, name: str = "", options: dict = {}) -> dict:
         """更新可视化的名称或配置。options 会与现有配置做 key 级合并（不是整体覆盖）。
 
@@ -98,7 +120,14 @@ def register_visualization_tools(mcp: FastMCP):
                 "hint": "已更新。图表配置错误（如 columnMapping 列名不存在）只在渲染时暴露，"
                         "建议用 get_visualization 确认配置合并结果，并在看板页或 screenshot_visualization 核对展示效果。"}
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     def delete_visualization(visualization_id: int) -> dict:
         """删除可视化图表。
 

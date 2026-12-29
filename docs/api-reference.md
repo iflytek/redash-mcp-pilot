@@ -2,6 +2,33 @@
 
 All tools are also discoverable at runtime via `redash_help()` and `redash_help(category="...")`.
 
+## MCP tool behavior annotations
+
+The MCP `tools/list` response includes four boolean hints for every tool.
+
+| Hint | Meaning when `true` |
+|------|---------------------|
+| `readOnlyHint` | The tool only reads data or returns local information. |
+| `destructiveHint` | The tool can overwrite or remove existing state. Applies to tools that can write. |
+| `idempotentHint` | Repeating the same call has no additional effect. Applies to tools that can write. |
+| `openWorldHint` | The tool can interact with an external service. Only `redash_help` is local. |
+
+Creating or copying resources is additive and can create duplicates on retry.
+`get_schema` can enqueue a schema fetch on a Redash cache miss. Updates,
+replacements, archives, restores, and favorite toggles can change existing
+state. Hard deletes of a widget or visualization target a fixed ID. A retry can
+return an error once the target is gone, even though it cannot delete it again.
+
+`execute_query` and `execute_sql` can run SQL that writes to the database.
+Both screenshot tools load a Redash embed page, which can execute the saved
+query when the result is uncached and permissions allow it. These four tools
+are marked potentially destructive and non-idempotent.
+
+Use the hints for discovery and confirmation prompts. Redash permissions
+govern access, and the existing `execute_sql` guard (`strict`, `warn`, or
+`off`) still applies to ad-hoc SQL. Use your usual approval and audit
+controls for sensitive calls.
+
 ## Datasource (3)
 
 | Tool | Description |
