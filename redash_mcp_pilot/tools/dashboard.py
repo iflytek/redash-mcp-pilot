@@ -4,6 +4,7 @@
 import urllib.parse
 
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
 from ..client import get, post, delete
 from ..config import get_public_url
@@ -97,7 +98,14 @@ def _widget_summary(w: dict, compact: bool = False) -> dict:
 
 def register_dashboard_tools(mcp: FastMCP):
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     def list_dashboards(search: str = "", page: int = 1, page_size: int = 50, include_archived: bool = False) -> dict:
         """列出看板（支持搜索与分页）。
 
@@ -122,7 +130,14 @@ def register_dashboard_tools(mcp: FastMCP):
             ],
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     def get_dashboard(dashboard_id: int, compact: bool = False) -> dict:
         """获取看板详情（含 widget 布局、可视化信息、查询 SQL 和参数映射）。
 
@@ -147,7 +162,14 @@ def register_dashboard_tools(mcp: FastMCP):
             "widgets": widgets,
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=False,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def create_dashboard(name: str, tags: str = "") -> dict:
         """创建看板。
 
@@ -167,7 +189,14 @@ def register_dashboard_tools(mcp: FastMCP):
             "url": f"{public_url}/dashboards/{result['id']}",
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def update_dashboard(dashboard_id: int, name: str = "", tags: str = "") -> dict:
         """更新看板属性（名称、标签等）。不传字段时返回当前值。
 
@@ -200,7 +229,14 @@ def register_dashboard_tools(mcp: FastMCP):
             "tags": result.get("tags", []),
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def delete_dashboard(dashboard_id: int) -> dict:
         """删除（归档）看板。
 
@@ -210,7 +246,14 @@ def register_dashboard_tools(mcp: FastMCP):
         delete(f"/dashboards/{dashboard_id}")
         return {"dashboard_id": dashboard_id, "status": "archived"}
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=False,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def add_widget(
         dashboard_id: int,
         visualization_id: int = 0,
@@ -262,7 +305,14 @@ def register_dashboard_tools(mcp: FastMCP):
             "parameterMappings": result.get("options", {}).get("parameterMappings", options.get("parameterMappings", {})),
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def update_widget(
         widget_id: int,
         col: int = -1,
@@ -324,7 +374,14 @@ def register_dashboard_tools(mcp: FastMCP):
                     f"确认布局与参数映射符合预期；若改了 param_names，建议再 execute_query 验证关联查询能带参跑通。",
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def set_widget_parameters(widget_id: int, param_names: str, dashboard_id: int = 0) -> dict:
         """设置 Widget 的看板级参数映射（widget ID 不变，只改参数映射）。
 
@@ -365,7 +422,14 @@ def register_dashboard_tools(mcp: FastMCP):
                     f"看板级参数名必须与查询 SQL 里的 {{{{参数名}}}} 完全一致，建议 execute_query 带参重跑验证。",
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     def remove_widget(widget_id: int) -> dict:
         """从看板删除 Widget（硬删不可恢复；仅改布局/参数请优先用 update_widget）。
 

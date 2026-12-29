@@ -5,6 +5,7 @@ import json
 import urllib.parse
 
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
 from ..client import get, post, delete
 
@@ -79,7 +80,14 @@ def _validate_and_normalize(params) -> list:
 
 def register_query_tools(mcp: FastMCP):
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     def get_query(query_id: int) -> dict:
         """读取查询定义（SQL、完整参数定义、数据源等）。
 
@@ -109,7 +117,14 @@ def register_query_tools(mcp: FastMCP):
             ],
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     def list_queries(search: str = "", page: int = 1, page_size: int = 25, tags: str = "") -> dict:
         """搜索/列出查询。
 
@@ -147,7 +162,14 @@ def register_query_tools(mcp: FastMCP):
             ],
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=False,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def create_query(name: str, sql: str, data_source_id: int, description: str = "", tags: str = "") -> dict:
         """创建查询。
 
@@ -179,7 +201,14 @@ def register_query_tools(mcp: FastMCP):
                     f"3) 验证通过后再 create_visualization / add_widget，避免把跑不通的查询挂上众多看板。",
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def update_query(
         query_id: int,
         name: str = "",
@@ -230,7 +259,14 @@ def register_query_tools(mcp: FastMCP):
                     f"若该查询已挂在看板上，改动会影响所有引用它的图表。",
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def delete_query(query_id: int) -> dict:
         """删除（归档）查询。
 
@@ -240,7 +276,14 @@ def register_query_tools(mcp: FastMCP):
         delete(f"/queries/{query_id}")
         return {"query_id": query_id, "status": "archived"}
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=False,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def fork_query(query_id: int, new_name: str = "") -> dict:
         """复制查询（基于已有查询创建副本）。
 
@@ -259,7 +302,14 @@ def register_query_tools(mcp: FastMCP):
             "source_query_id": query_id,
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def set_query_parameters(
         query_id: int,
         parameters: str,
@@ -333,7 +383,14 @@ def register_query_tools(mcp: FastMCP):
                     f"保存成功不代表能跑通。",
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     def get_query_tags() -> list:
         """获取所有已使用的查询标签列表。"""
         result = get("/queries/tags")

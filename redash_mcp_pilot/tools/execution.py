@@ -7,6 +7,7 @@ import re
 import time
 
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
 from ..client import get, post
 
@@ -77,7 +78,14 @@ def _wait_job(job_id: str, start_time: float, timeout_seconds: int = 300) -> dic
 
 def register_execution_tools(mcp: FastMCP):
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def execute_query(query_id: int, parameters: str = "") -> dict:
         """执行查询并等待结果（最多 5 分钟）。
 
@@ -150,7 +158,14 @@ def register_execution_tools(mcp: FastMCP):
         qr_id = result.get("query_result", {}).get("id")
         return _build_result(data, qr_id)
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def execute_sql(
         data_source_id: int,
         sql: str,
@@ -202,7 +217,14 @@ def register_execution_tools(mcp: FastMCP):
             res["hint"] = f"共 {len(rows)} 行，仅返回前 {max_rows} 行。完整数据用 get_query_result(query_result_id={qr.get('id')}, max_rows=N)。"
         return res
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     def get_query_result(query_result_id: int, max_rows: int = 100, offset: int = 0) -> dict:
         """按 ID 获取查询结果的完整数据（分页），无需重新执行查询。
 
@@ -231,7 +253,14 @@ def register_execution_tools(mcp: FastMCP):
             "rows": rows[offset:offset + max_rows],
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     def list_query_results(query_id: int) -> list:
         """查看查询的历史执行结果（缓存结果），无需重新执行。
 

@@ -2,13 +2,21 @@
 """帮助与导航工具"""
 
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
 from .screenshot import playwright_available
 
 
 def register_help_tools(mcp: FastMCP):
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        )
+    )
     def redash_help(category: str = "") -> dict:
         """Redash MCP 工具导航与使用指南（v1.2.0）。
 

@@ -4,6 +4,7 @@
 import urllib.parse
 
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
 from ..client import get, post, delete
 from ..config import get_public_url
@@ -45,7 +46,14 @@ def _paged(path: str, page: int, page_size: int, search: str = "") -> dict:
 
 def register_workspace_tools(mcp: FastMCP):
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     def list_my_queries(search: str = "", page: int = 1, page_size: int = 25) -> dict:
         """列出【我创建的】查询（当前 API Key 所属用户）。
 
@@ -66,7 +74,14 @@ def register_workspace_tools(mcp: FastMCP):
             "queries": [_query_brief(q) for q in items],
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     def list_my_dashboards(search: str = "", page: int = 1, page_size: int = 25) -> dict:
         """列出【我创建的】看板（当前 API Key 所属用户）。
 
@@ -84,7 +99,14 @@ def register_workspace_tools(mcp: FastMCP):
             "dashboards": [_dashboard_brief(d) for d in items],
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     def list_my_favorite_queries(page: int = 1, page_size: int = 25) -> dict:
         """列出我收藏的查询。
 
@@ -101,7 +123,14 @@ def register_workspace_tools(mcp: FastMCP):
             "queries": [_query_brief(q) for q in items],
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     def list_my_favorite_dashboards(page: int = 1, page_size: int = 25) -> dict:
         """列出我收藏的看板。
 
@@ -118,7 +147,14 @@ def register_workspace_tools(mcp: FastMCP):
             "dashboards": [_dashboard_brief(d) for d in items],
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def favorite_query(query_id: int, favorite: bool = True) -> dict:
         """收藏 / 取消收藏查询。
 
@@ -137,7 +173,14 @@ def register_workspace_tools(mcp: FastMCP):
             "status": "favorited" if favorite else "unfavorited",
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def favorite_dashboard(dashboard_id: int, favorite: bool = True) -> dict:
         """收藏 / 取消收藏看板。
 
@@ -156,7 +199,14 @@ def register_workspace_tools(mcp: FastMCP):
             "status": "favorited" if favorite else "unfavorited",
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        )
+    )
     def list_archived_queries(page: int = 1, page_size: int = 25) -> dict:
         """列出已归档（被 delete_query 软删）的查询 — 相当于回收站。
 
@@ -176,7 +226,14 @@ def register_workspace_tools(mcp: FastMCP):
             "hint": "误删的查询用 restore_query(query_id) 可恢复（恢复后原有可视化/看板引用仍然有效）。",
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def restore_query(query_id: int) -> dict:
         """恢复被 delete_query 归档的查询（取消归档）。
 
@@ -193,7 +250,14 @@ def register_workspace_tools(mcp: FastMCP):
                     f"确认归档期间依赖的表/权限仍然可用。",
         }
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=True,
+        )
+    )
     def restore_dashboard(dashboard_id: int) -> dict:
         """恢复被 delete_dashboard 归档的看板（取消归档）。
 
